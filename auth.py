@@ -47,7 +47,7 @@ def get_user_from_db(userI:User_schema,db:Session):
     plain_password=userI.password
     user=db.query(User).filter(User.username == userI.username).first()
     if verify_password(plain_password,user.hashed_password):
-        return {"name":user.username,"email":user.email}
+        return user
     return False
 
 
@@ -63,7 +63,7 @@ def create_access_token(data:dict,expires_delta:Optional[timedelta]=None):
         expire=datetime.utcnow() + timedelta(minutes=20)
 
     to_encode.update({"exp":expire})
-    encoded_jwt=jwt.encode(to_encode , SECRAT_KEY , algorithm=[ALGORITHM])
+    encoded_jwt=jwt.encode(to_encode , SECRAT_KEY , algorithm=ALGORITHM)
 
     return encoded_jwt
 
