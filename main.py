@@ -1,9 +1,9 @@
-from fastapi import FastAPI , Depends , HTTPException
+from fastapi import FastAPI , Depends , HTTPException , UploadFile ,File
 from sqlalchemy.orm import Session
 from schemas import CreateUser ,User_schema
 from auth import get_password_hash , put_in_db ,get_user_from_db , create_access_token
 from database import get_db , engine
-from models import Base 
+from models import Base ,Image
 from datetime import timedelta , datetime
 
 Base.metadata.create_all(bind=engine)
@@ -34,3 +34,18 @@ async def login(user_login:User_schema,db:Session=Depends(get_db)):
         "token type":"bearer"
     }
     
+
+@app.post("/upload")
+async def upload_image(file_in:UploadFile=File(...),db:Session=Depends(get_db)):
+    content=await file_in.read()
+
+    new_file=Image(
+        file_name=file_in.filename,
+        file_path=file_in.content_type,
+        file_size=file_in.size,
+        file_date=datetime.utcnow(),
+        file_data=content
+    )
+    db.add(new_file)
+    db.commit()
+

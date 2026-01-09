@@ -1,5 +1,5 @@
 from sqlalchemy.orm import relationship , Mapped , mapped_column
-from sqlalchemy import ForeignKey , String , Integer 
+from sqlalchemy import ForeignKey , String , Integer ,LargeBinary
 from database import Base 
 from datetime import datetime , timedelta
 
@@ -25,6 +25,7 @@ class Image(Base):
     file_path:Mapped[str]=mapped_column(nullable=False)
     file_size:Mapped[str]=mapped_column(nullable=False)
     file_date:Mapped[datetime]=mapped_column(nullable=False)
+    file_data:Mapped[bytes]=mapped_column(LargeBinary,nullable=False)
 
     users=relationship("User",back_populates="images")
 

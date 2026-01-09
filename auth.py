@@ -46,9 +46,11 @@ def put_in_db(data:CreateUser,db:Session):
 def get_user_from_db(userI:User_schema,db:Session):
     plain_password=userI.password
     user=db.query(User).filter(User.username == userI.username).first()
+    if not user:
+        return False
     if verify_password(plain_password,user.hashed_password):
         return user
-    return False
+
 
 
 def  verify_password(plain_password,hashed_password):
