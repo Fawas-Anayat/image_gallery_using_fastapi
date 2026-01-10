@@ -24,7 +24,7 @@ class Image(Base):
     Original_file_name:Mapped[str]=mapped_column(nullable=False)
     Saved_file_name:Mapped[str]=mapped_column(nullable=False)
     file_path:Mapped[str]=mapped_column(nullable=False)
-    file_size_mb:Mapped[str]=mapped_column(nullable=False)
+    file_size_mb:Mapped[float]=mapped_column(nullable=False)
     Upload_date:Mapped[datetime]=mapped_column(nullable=False)
 
 
