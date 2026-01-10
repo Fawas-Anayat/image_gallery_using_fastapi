@@ -3,11 +3,13 @@ from passlib.context import CryptContext
 from typing import Optional
 from database import get_db , SessionLocal
 from schemas import CreateUser , User_schema
-from fastapi import Depends , HTTPException
+from fastapi import Depends , HTTPException , UploadFile , File
 from sqlalchemy.orm import Session
 from models import User
 from datetime import timedelta , datetime
 from jose import jwt
+import secrets  
+from pathlib import Path
 
 SECRAT_KEY="asdjkxrgsenfgedfxb"
 ALGORITHM="HS256"
@@ -69,6 +71,41 @@ def create_access_token(data:dict,expires_delta:Optional[timedelta]=None):
 
     return encoded_jwt
 
+def check_extension(filename:str , allowed_ext:list):
+    extension=filename.split('.')[-1].lower()
+    return extension in allowed_ext
+
+# any non-empty dictionary is treated as true in any of the if statement
+
+
+def upload_file_double_check(file:UploadFile = File(...)):
+    allowed_types=["image/jpg","image/jpeg","image/png"]
+
+    if file.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400 ,detail="invalid file type"
+        )
+    
+    allowed_extensions=["png","jpeg","jpg"]
+
+    fle=file.filename
+    if not check_extension(filename=fle , allowed_ext=allowed_extensions):
+        raise HTTPException(
+            status_code=400 , detail="invalid file extension"
+        )
+    
+    return True
+
+
+def generate_unique_filename(original_filename:str):
+    extension=original_filename.split(".")[-1].lower()
+
+    timestamp= datetime.now().strftime("%Y%m%d_%H%M%S")
+    random_string=secrets.token_hex(6)
+
+    return F"{timestamp}_{random_string}.{extension}"
+
+    
 
     
     
