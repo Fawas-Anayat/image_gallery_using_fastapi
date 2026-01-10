@@ -21,11 +21,10 @@ class Image(Base):
 
     id:Mapped[int]=mapped_column(primary_key=True,nullable=False)
     user_id:Mapped[int]=mapped_column(ForeignKey("users.id"),nullable=False)
-    Originial_file_name:Mapped[str]=mapped_column(nullable=False)
+    Original_file_name:Mapped[str]=mapped_column(nullable=False)
     Saved_file_name:Mapped[str]=mapped_column(nullable=False)
     file_path:Mapped[str]=mapped_column(nullable=False)
     file_size_mb:Mapped[str]=mapped_column(nullable=False)
-    file_type:Mapped[str]=mapped_column(nullable=False)
     Upload_date:Mapped[datetime]=mapped_column(nullable=False)
 
 
