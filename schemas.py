@@ -9,7 +9,6 @@ class CreateUser(BaseModel):
 
 class User_schema(BaseModel):
     username:str
-    email:EmailStr
     password:str
 
 

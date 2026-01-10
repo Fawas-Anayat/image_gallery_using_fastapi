@@ -75,6 +75,8 @@ async def upload_image(file_in:UploadFile=File(...),db:Session=Depends(get_db), 
     db.commit()
     db.refresh(db_file)
 
+    return {"message":"uploaded successful","id":db_file.id}
+
 @app.get("/my_all_images")
 async def get_my_all_images(user_id:int=1,db:Session=Depends(get_db)):
     images = db.query(Image).filter(Image.user_id == user_id).all()
@@ -86,11 +88,33 @@ async def get_my_all_images(user_id:int=1,db:Session=Depends(get_db)):
         path=Path(x.file_path)
         if not path.exists():
             raise HTTPException(status_code=404 , detail="file not found on the server")
-        
-    return FileResponse(
-        path=str(images[0].file_path),
-        filename=images[0].Original_file_name,
-    )
+    
+    result=[]
+
+    for img in images:
+        result.append({
+            "id":img.id,
+            "original_filename": img.Original_file_name,
+            "saved_filename": img.Saved_file_name,
+            "file_path": img.file_path,
+            "file_size_mb":img.file_size_mb,
+            "upload_date": img.Upload_date.strftime("%Y-%m-%d %H:%M:%S")
+
+        })
+    return {
+        "total":len(result),
+        "images":result
+    }
+
+@app.get("/images/{image_id}")
+async def get_image(image_id: int, user_id: int = 1, db: Session = Depends(get_db)):
+    image = db.query(Image).filter(Image.id == image_id, Image.user_id == user_id).first()
+    if not image:
+        raise HTTPException(status_code=404, detail="Image not found")
+    path = Path(image.file_path)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(path=str(image.file_path), filename=image.Original_file_name)
 
 
     # result=[]
